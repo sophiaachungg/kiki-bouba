@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>kiki or bouba?</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Fredoka+One&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --rose:        #CE5374;
+      --lavender:    #D4C2FC;
+      --indigo:      #52489C;
+      --teal:        #59C3C3;
+      --white:       #f7f4ff;
+      --dark:        #0e0c1a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--dark);
+      min-height: 100vh;
+      font-family: 'Space Mono', monospace;
+      color: var(--white);
+      overflow-x: hidden;
+    }
+
+    /* Animated background blobs */
+    body::before, body::after {
+      content: '';
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.3;
+      pointer-events: none;
+      z-index: 0;
+    }
+    body::before {
+      width: 600px; height: 600px;
+      background: var(--indigo);
+      top: -150px; left: -150px;
+      animation: drift1 12s ease-in-out infinite alternate;
+    }
+    body::after {
+      width: 500px; height: 500px;
+      background: var(--rose);
+      bottom: -100px; right: -100px;
+      animation: drift2 10s ease-in-out infinite alternate;
+    }
+
+    @keyframes drift1 { to { transform: translate(80px, 60px) scale(1.15); } }
+    @keyframes drift2 { to { transform: translate(-60px, -80px) scale(1.2); } }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 48px 24px 80px;
+    }
+
+    /* ── HEADER ── */
+    header {
+      text-align: center;
+      margin-bottom: 56px;
+    }
+
+    .title {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.1;
+      gap: 2px;
+    }
+
+    .title .word-kiki {
+      font-family: 'Times New Roman', Times, serif;
+      font-style: normal;
+      font-size: clamp(4rem, 13.5vw, 7.5rem);
+      color: var(--rose);
+      letter-spacing: -1px;
+    }
+
+    .title .word-or {
+      font-family: 'Space Mono', monospace;
+      font-style: normal;
+      font-size: clamp(1rem, 3vw, 1.4rem);
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--lavender);
+      opacity: 0.6;
+      margin: 4px 0;
+    }
+
+    .title .word-bouba {
+      font-family: 'Fredoka One', cursive;
+      font-style: normal;
+      font-size: clamp(3.5rem, 12vw, 6.5rem);
+      color: var(--teal);
+      letter-spacing: 1px;
+    }
+
+    /* ── PROGRESS ── */
+    .progress-wrap {
+      margin-bottom: 36px;
+    }
+    .progress-label {
+      font-size: 0.65rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--lavender);
+      margin-bottom: 8px;
+      opacity: 0.6;
+    }
+    .progress-bar {
+      height: 4px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--rose), var(--indigo));
+      transition: width 0.5s cubic-bezier(.4,0,.2,1);
+    }
+
+    /* ── QUESTION CARD ── */
+    .card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 20px;
+      padding: 36px 32px;
+      backdrop-filter: blur(20px);
+      animation: fadeUp 0.4s ease both;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .q-number {
+      font-size: 0.6rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--teal);
+      margin-bottom: 10px;
+      opacity: 0.7;
+    }
+
+    .q-text {
+      font-family: 'Space Mono', monospace;
+      font-size: clamp(1rem, 3vw, 1.25rem);
+      line-height: 1.5;
+      color: var(--white);
+      margin-bottom: 28px;
+    }
+
+    /* ── OPTIONS ── */
+    .options { display: flex; flex-direction: column; gap: 10px; }
+
+    .option {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 14px 18px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.03);
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s, transform 0.15s;
+      text-align: left;
+      color: var(--white);
+      font-family: 'Space Mono', monospace;
+      font-size: 0.82rem;
+      line-height: 1.5;
+    }
+    .option:hover {
+      border-color: var(--lavender);
+      background: rgba(212, 194, 252, 0.1);
+      transform: translateX(3px);
+    }
+    .option.selected {
+      border-color: var(--teal);
+      background: rgba(89, 195, 195, 0.1);
+    }
+    .option-key {
+      flex-shrink: 0;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 1.5px solid rgba(255,255,255,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0;
+      color: var(--lavender);
+      margin-top: 1px;
+    }
+    .option.selected .option-key {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: var(--dark);
+    }
+
+    /* ── NEXT BUTTON ── */
+    .btn-row {
+      margin-top: 28px;
+      display: flex;
+      justify-content: flex-end;
+    }
+    .btn {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 12px 28px;
+      border-radius: 99px;
+      border: none;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--rose), var(--indigo));
+      color: #fff;
+      transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s;
+      box-shadow: 0 4px 24px rgba(82, 72, 156, 0.4);
+    }
+    .btn:disabled { opacity: 0.3; cursor: not-allowed; transform: none; }
+    .btn:not(:disabled):hover { opacity: 0.88; transform: translateY(-2px); box-shadow: 0 8px 32px rgba(82,72,156,0.6); }
+
+    /* ── RESULT ── */
+    .result {
+      text-align: center;
+      animation: fadeUp 0.6s ease both;
+    }
+
+    .result-shape-img {
+      width: min(340px, 85vw);
+      margin: 0 auto 32px;
+      display: block;
+      border-radius: 20px;
+      box-shadow: 0 0 60px rgba(89,195,195,0.2);
+    }
+
+    .result-label {
+      font-size: clamp(3.5rem, 14vw, 6rem);
+      line-height: 1;
+      margin-bottom: 8px;
+      font-style: normal;
+    }
+    .result-label.kiki {
+      font-family: 'Times New Roman', Times, serif;
+      color: var(--rose);
+      letter-spacing: -1px;
+    }
+    .result-label.bouba {
+      font-family: 'Fredoka One', cursive;
+      color: var(--teal);
+    }
+
+    .result-tagline {
+      font-size: 0.65rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--lavender);
+      margin-bottom: 28px;
+      opacity: 0.6;
+    }
+
+    .result-desc {
+      font-family: 'Space Mono', monospace;
+      font-size: clamp(0.82rem, 2vw, 0.95rem);
+      line-height: 1.85;
+      color: rgba(247,244,255,0.82);
+      max-width: 500px;
+      margin: 0 auto 36px;
+    }
+
+    .btn-restart {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 12px 28px;
+      border-radius: 99px;
+      border: 1.5px solid var(--lavender);
+      background: transparent;
+      color: var(--lavender);
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+    .btn-restart:hover {
+      background: var(--lavender);
+      color: var(--dark);
+    }
+
+    /* intro */
+    .intro-card {
+      text-align: center;
+      animation: fadeUp 0.5s ease both;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="title">
+      <span class="word-kiki">kiki</span>
+      <span class="word-or">or</span>
+      <span class="word-bouba">bouba?</span>
+    </div>
+  </header>
+
+  <!-- INTRO -->
+  <div id="intro-screen" class="intro-card">
+    <button class="btn" onclick="startQuiz()">start quiz →</button>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="quiz-screen" class="hidden">
+    <div class="progress-wrap">
+      <div class="progress-label" id="progress-label">question 1 of 10</div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+    </div>
+    <div class="card" id="question-card">
+      <div class="q-number" id="q-number">01 / 10</div>
+      <div class="q-text" id="q-text"></div>
+      <div class="options" id="options-list"></div>
+      <div class="btn-row">
+        <button class="btn" id="next-btn" disabled onclick="nextQuestion()">next →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div id="result-screen" class="hidden result">
+    <div class="result-label" id="result-label"></div>
+    <div class="result-tagline" id="result-tagline"></div>
+    <img id="result-img" class="result-shape-img" src="" alt="kiki and bouba shapes" />
+    <p class="result-desc" id="result-desc"></p>
+    <button class="btn-restart" onclick="restartQuiz()">take it again</button>
+  </div>
+</div>
+
+<script>
+  // ── DATA ─────────────────────────────────────────────────────────────────
+  const questions = [
+    {
+      text: "What fruit are you?",
+      options: [
+        { label: "A", text: "Strawberry", type: "kiki" },
+        { label: "B", text: "Banana", type: "bouba" },
+        { label: "C", text: "Peach", type: "kiki" },
+        { label: "D", text: "Apple", type: "bouba" },
+      ]
+    },
+    {
+      text: "If you were home decor, which would you be?",
+      options: [
+        { label: "A", text: "Standing desk", type: "kiki" },
+        { label: "B", text: "Rug", type: "bouba" },
+        { label: "C", text: "Mirror", type: "kiki" },
+        { label: "D", text: "Painting", type: "bouba" },
+      ]
+    },
+    {
+      text: "What's a cliché piece of advice that secretly resonates with you?",
+      options: [
+        { label: "A", text: "Everything happens for a reason", type: "kiki" },
+        { label: "B", text: "You miss 100% of the shots you don't take", type: "kiki" },
+        { label: "C", text: "Fake it till you make it", type: "bouba" },
+        { label: "D", text: "Seize the moment", type: "bouba" },
+      ]
+    },
+    {
+      text: "Choose your fighter: What is your 20s activity of choice?",
+      options: [
+        { label: "A", text: "Going to Japan", type: "bouba" },
+        { label: "B", text: "Rock climbing", type: "bouba" },
+        { label: "C", text: "Marathon training", type: "kiki" },
+        { label: "D", text: "Going to Italy", type: "kiki" },
+        { label: "E", text: "I have done multiple of these", type: "bouba" },
+      ]
+    },
+    {
+      text: "In your middle aged years, do you think you'll be a bird person or a tree person?",
+      options: [
+        { label: "A", text: "Bird person", type: "kiki" },
+        { label: "B", text: "Tree person", type: "bouba" },
+      ]
+    },
+    {
+      text: "How do you eat your edamame?",
+      options: [
+        { label: "A", text: "Sideways / longways", type: "bouba" },
+        { label: "B", text: "Shortways / endways", type: "kiki" },
+      ]
+    },
+    {
+      text: "How many unread emails do you have?",
+      options: [
+        { label: "A", text: "I read the relevant ones", type: "kiki" },
+        { label: "B", text: "On which email account?", type: "bouba" },
+        { label: "C", text: "<50 ish", type: "kiki" },
+        { label: "D", text: ">200 ish", type: "bouba" },
+      ]
+    },
+    {
+      text: "You are in the middle of the woods. You realize you have no service and no resources. What do you do?",
+      options: [
+        { label: "A", text: "You actually have a map saved from when you arrived at the trailhead. Yay!", type: "kiki" },
+        { label: "B", text: "You climb a tree in an attempt to improve cell service", type: "bouba" },
+        { label: "C", text: "You look around for any signs of life or water", type: "bouba" },
+        { label: "D", text: "You lose your shit and spiral into distress", type: "kiki" },
+      ]
+    },
+    {
+      text: "You have been invited to a potluck. Yay! What are you bringing?",
+      options: [
+        { label: "A", text: "Homemade dessert", type: "bouba" },
+        { label: "B", text: "A dish with high protein", type: "bouba" },
+        { label: "C", text: "A dish with high fiber", type: "kiki" },
+        { label: "D", text: "Whatever looks good at the store", type: "bouba" },
+      ]
+    },
+    {
+      text: "How do you feel about the Oxford Comma?",
+      options: [
+        { label: "A", text: "The what?", type: "bouba" },
+        { label: "B", text: "Should be used every time", type: "kiki" },
+        { label: "C", text: "Needs to be used for clarity", type: "kiki" },
+        { label: "D", text: "No need, AP style 4eva", type: "bouba" },
+      ]
+    },
+  ];
+
+  const results = {
+    kiki: {
+      label: "kiki",
+      tagline: "spiky & particular",
+      desc: "Routinely associated with jagged, spiky shapes, you are particular, detail-oriented, and great at planning a trip. You care about how you spend your time, and you won't allow others to get in your way. You kiki all the time and will discourse occasionally (with the right people).",
+    },
+    bouba: {
+      label: "bouba",
+      tagline: "soft & spontaneous",
+      desc: "Routinely associated with soft, bulbous shapes, you are always ready to have a good time. While not typically the leader of the pack, you bring with you fun ideas, emergency bubbles, and a deck of cards (duh). You're down to kiki if someone wants and down to disco if you're dragged into the middle of a dance circle.",
+    }
+  };
+
+  // ── STATE ────────────────────────────────────────────────────────────────
+  let currentQ = 0;
+  let answers  = []; // array of "kiki"|"bouba"
+  let selected = null;
+
+  // ── SCREENS ──────────────────────────────────────────────────────────────
+  const $ = id => document.getElementById(id);
+
+  function show(id)  { $(id).classList.remove('hidden'); }
+  function hide(id)  { $(id).classList.add('hidden'); }
+
+  function startQuiz() {
+    currentQ = 0; answers = []; selected = null;
+    hide('intro-screen');
+    show('quiz-screen');
+    renderQuestion();
+  }
+
+  function restartQuiz() {
+    hide('result-screen');
+    show('intro-screen');
+    document.querySelector('header').style.display = '';
+  }
+
+  // ── RENDER ───────────────────────────────────────────────────────────────
+  function renderQuestion() {
+    const q = questions[currentQ];
+    const pct = (currentQ / questions.length) * 100;
+
+    $('progress-label').textContent = `question ${currentQ + 1} of ${questions.length}`;
+    $('progress-fill').style.width = pct + '%';
+    $('q-number').textContent = String(currentQ + 1).padStart(2,'0') + ' / ' + questions.length;
+    $('q-text').textContent = q.text;
+
+    const list = $('options-list');
+    list.innerHTML = '';
+    q.options.forEach((opt, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'option';
+      btn.innerHTML = `<span class="option-key">${opt.label}</span><span>${opt.text}</span>`;
+      btn.onclick = () => selectOption(i);
+      list.appendChild(btn);
+    });
+
+    selected = null;
+    $('next-btn').disabled = true;
+    $('next-btn').textContent = currentQ === questions.length - 1 ? 'see results ✦' : 'next →';
+
+    // re-trigger animation
+    const card = $('question-card');
+    card.style.animation = 'none';
+    card.offsetHeight; // reflow
+    card.style.animation = '';
+  }
+
+  function selectOption(idx) {
+    selected = idx;
+    document.querySelectorAll('.option').forEach((el, i) => {
+      el.classList.toggle('selected', i === idx);
+    });
+    $('next-btn').disabled = false;
+  }
+
+  function nextQuestion() {
+    if (selected === null) return;
+    answers.push(questions[currentQ].options[selected].type);
+    currentQ++;
+
+    if (currentQ >= questions.length) {
+      showResult();
+    } else {
+      selected = null;
+      renderQuestion();
+    }
+  }
+
+  // ── RESULT ───────────────────────────────────────────────────────────────
+  function showResult() {
+    hide('quiz-screen');
+    show('result-screen');
+    document.querySelector('header').style.display = 'none';
+
+    const kikis  = answers.filter(a => a === 'kiki').length;
+    const boubas = answers.filter(a => a === 'bouba').length;
+    const winner = kikis >= boubas ? 'kiki' : 'bouba';
+    const r = results[winner];
+
+    $('result-label').textContent = r.label;
+    $('result-label').className = 'result-label ' + winner;
+    $('result-tagline').textContent = r.tagline;
+    $('result-desc').textContent = r.desc;
+
+    // Use the iconic Wikipedia kiki/bouba SVG shapes inline
+    const img = $('result-img');
+    img.src = 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/06/Booba-Kiki.svg/640px-Booba-Kiki.svg.png';
+    img.alt = 'kiki and bouba shapes';
+    img.onerror = function() {
+      // fallback: hide image if it fails to load
+      this.style.display = 'none';
+    };
+  }
+</script>
+</body>
+</html>
